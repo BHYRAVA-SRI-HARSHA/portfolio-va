@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhyrava Sriharsha · Virtual Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900;1,9..144,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script>
+    const CONFIG = {
+      EMAILJS_PUBLIC_KEY: 'hSKFD0UcER_z5Quzn',
+      EMAILJS_SERVICE_ID: 'service_bb5zxog',
+      EMAILJS_TEMPLATE_ID: 'template_n4wcrs9'
+    };
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #06100a;
+      --surface:  #0b1810;
+      --surface2: #101f14;
+      --border:   rgba(255,255,255,0.06);
+      --accent:   #4ade80;
+      --accent2:  #16a34a;
+      --accent3:  #86efac;
+      --gold:     #f0c060;
+      --text:     #edf2ee;
+      --muted:    #6b7d6e;
+      --radius:   16px;
+      --font-display: 'Fraunces', serif;
+      --font-body:    'Outfit', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* noise */
+    body::before {
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.4;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    }
+    /* grid */
+    body::after {
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+      background-size:60px 60px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:1rem 3rem;
+      background:rgba(6,16,10,0.8);
+      backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+      border-bottom:1px solid var(--border);
+      animation:slideDown .6s ease both;
+    }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+    .nav-logo { font-family:var(--font-display); font-weight:900; font-size:1.15rem; color:var(--text); text-decoration:none; letter-spacing:-.02em; }
+    .nav-logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:2rem; list-style:none; }
+    .nav-links a { font-size:.85rem; font-weight:500; color:var(--muted); text-decoration:none; letter-spacing:.03em; transition:color .2s; }
+    .nav-links a:hover { color:var(--accent); }
+    .nav-cta { padding:.5rem 1.25rem; background:var(--accent); color:#000; border-radius:8px; font-size:.8rem; font-weight:700; text-decoration:none; letter-spacing:.04em; transition:opacity .2s; }
+    .nav-cta:hover { opacity:.85; }
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+    .hamburger span { width:22px; height:2px; background:var(--text); border-radius:2px; transition:.3s; }
+
+    /* ── HERO ── */
+    #hero {
+      position:relative; min-height:100vh; display:flex; align-items:center;
+      padding:8rem 3rem 4rem; overflow:hidden; z-index:1;
+    }
+    .hero-glow {
+      position:absolute; width:700px; height:700px; border-radius:50%;
+      background:radial-gradient(circle,rgba(74,222,128,.06) 0%,transparent 70%);
+      top:50%; left:40%; transform:translate(-50%,-50%);
+      pointer-events:none; animation:hpulse 7s ease-in-out infinite;
+    }
+    .hero-glow2 {
+      position:absolute; width:400px; height:400px; border-radius:50%;
+      background:radial-gradient(circle,rgba(22,163,74,.06) 0%,transparent 70%);
+      top:20%; right:8%; pointer-events:none;
+      animation:hpulse 9s ease-in-out infinite reverse;
+    }
+    @keyframes hpulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.18)} }
+
+    .hero-inner {
+      position:relative; z-index:2; max-width:1120px; margin:0 auto; width:100%;
+      display:grid; grid-template-columns:1fr auto; align-items:center; gap:5rem;
+    }
+
+    .hero-tag {
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.35rem .9rem; background:rgba(74,222,128,.08);
+      border:1px solid rgba(74,222,128,.2); border-radius:99px;
+      font-size:.72rem; font-weight:700; color:var(--accent);
+      letter-spacing:.07em; text-transform:uppercase; margin-bottom:1.5rem;
+      animation:fadeUp .6s .2s both;
+    }
+    .hero-tag .dot { width:7px; height:7px; background:var(--accent); border-radius:50%; animation:blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+    .hero-name {
+      font-family:var(--font-display); font-size:clamp(2.8rem,5.5vw,5rem);
+      font-weight:900; line-height:1.05; letter-spacing:-.03em;
+      animation:fadeUp .6s .35s both;
+    }
+    .hero-name .line2 { color:var(--accent); }
+
+    .hero-role {
+      font-size:1.05rem; color:var(--muted); margin-top:1rem; font-weight:300;
+      animation:fadeUp .6s .5s both;
+    }
+    .hero-role strong { color:var(--text); font-weight:600; }
+
+    .hero-desc {
+      margin-top:1.25rem; font-size:.95rem; color:var(--muted); max-width:500px;
+      line-height:1.8; animation:fadeUp .6s .6s both;
+    }
+
+    .hero-stats {
+      display:flex; gap:2rem; margin-top:2rem;
+      animation:fadeUp .6s .68s both;
+    }
+    .hero-stat {}
+    .hero-stat-num { font-family:var(--font-display); font-size:1.9rem; font-weight:900; color:var(--accent); line-height:1; }
+    .hero-stat-label { font-size:.72rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin-top:.2rem; }
+
+    .hero-actions {
+      display:flex; gap:1rem; margin-top:2rem; flex-wrap:wrap;
+      animation:fadeUp .6s .75s both;
+    }
+    .btn-primary {
+      padding:.8rem 2rem; background:var(--accent); color:#000; border-radius:10px;
+      font-weight:700; font-size:.9rem; text-decoration:none; letter-spacing:.02em;
+      display:inline-flex; align-items:center; gap:.5rem;
+      transition:transform .2s,box-shadow .2s;
+      box-shadow:0 0 24px rgba(74,222,128,.15);
+    }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 0 40px rgba(74,222,128,.3); }
+    .btn-outline {
+      padding:.8rem 2rem; background:transparent; color:var(--text);
+      border:1px solid var(--border); border-radius:10px; font-weight:500;
+      font-size:.9rem; text-decoration:none; display:inline-flex; align-items:center; gap:.5rem;
+      transition:border-color .2s,background .2s;
+    }
+    .btn-outline:hover { border-color:var(--accent); background:rgba(74,222,128,.04); }
+
+    .hero-socials { display:flex; gap:.75rem; margin-top:1.5rem; animation:fadeUp .6s .85s both; }
+    .social-pill {
+      width:42px; height:42px; border-radius:10px; background:var(--surface2);
+      border:1px solid var(--border); display:grid; place-items:center;
+      color:var(--muted); text-decoration:none; font-size:.9rem;
+      transition:background .2s,color .2s,border-color .2s;
+    }
+    .social-pill:hover { background:var(--accent); color:#000; border-color:var(--accent); }
+
+    /* avatar */
+    .hero-avatar-wrap { animation:fadeUp .6s .4s both; }
+    .hero-avatar { position:relative; width:340px; }
+    .avatar-ring {
+      position:absolute; inset:-10px; border-radius:50%;
+      border:3px solid transparent;
+      background:linear-gradient(135deg,var(--accent),var(--accent2)) border-box;
+      -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+      -webkit-mask-composite:destination-out; mask-composite:exclude;
+      animation:rotate 14s linear infinite;
+    }
+    @keyframes rotate { to{transform:rotate(360deg)} }
+    .hero-avatar img, .avatar-fallback {
+      width:340px; height:340px; border-radius:50%; object-fit:cover;
+      display:block; border:3px solid var(--surface2);
+    }
+    .avatar-fallback {
+      background:linear-gradient(135deg,var(--surface2),var(--surface));
+      border:3px solid var(--border); display:flex; align-items:center;
+      justify-content:center; font-family:var(--font-display); font-size:5rem;
+      font-weight:800; color:var(--accent);
+    }
+    .status-badge {
+      position:absolute; bottom:14px; right:-8px;
+      background:var(--surface); border:1px solid var(--border); border-radius:99px;
+      padding:.4rem .9rem; font-size:.72rem; font-weight:600; color:var(--accent3);
+      display:flex; align-items:center; gap:.4rem; white-space:nowrap;
+    }
+    .status-badge::before { content:''; width:7px; height:7px; background:var(--accent3); border-radius:50%; animation:blink 1.5s infinite; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ── SECTIONS ── */
+    section { position:relative; z-index:1; }
+    .section-container { max-width:1120px; margin:0 auto; padding:6rem 3rem; }
+    .section-label { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); margin-bottom:.75rem; }
+    .section-title { font-family:var(--font-display); font-size:clamp(1.8rem,3vw,2.8rem); font-weight:900; letter-spacing:-.02em; line-height:1.15; margin-bottom:1rem; }
+    .section-sub { color:var(--muted); font-size:.95rem; max-width:520px; line-height:1.75; }
+    .divider { width:40px; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:2px; margin:1rem 0 2rem; }
+
+    /* ── ABOUT ── */
+    #about { background:var(--surface); border-top:1px solid var(--border); }
+    .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:3.5rem; align-items:start; margin-top:3rem; }
+    .about-col-header { display:flex; align-items:center; gap:.75rem; margin-bottom:1.5rem; }
+    .col-icon {
+      width:40px; height:40px; border-radius:10px; background:rgba(74,222,128,.1);
+      border:1px solid rgba(74,222,128,.2); display:grid; place-items:center;
+      color:var(--accent); font-size:1rem;
+    }
+    .col-icon.gold { background:rgba(240,192,96,.1); border-color:rgba(240,192,96,.2); color:var(--gold); }
+
+    .value-cards { display:flex; flex-direction:column; gap:1rem; }
+    .value-card {
+      background:var(--bg); border:1px solid var(--border); border-radius:14px;
+      padding:1.25rem 1.5rem; display:flex; gap:1rem; align-items:flex-start;
+      transition:border-color .2s,transform .2s;
+    }
+    .value-card:hover { border-color:rgba(74,222,128,.25); transform:translateX(4px); }
+    .vc-icon {
+      width:38px; height:38px; border-radius:9px; flex-shrink:0;
+      background:rgba(74,222,128,.08); border:1px solid rgba(74,222,128,.15);
+      display:grid; place-items:center; color:var(--accent); font-size:.9rem;
+    }
+    .vc-text h4 { font-size:.9rem; font-weight:600; margin-bottom:.2rem; }
+    .vc-text p { font-size:.8rem; color:var(--muted); line-height:1.55; }
+
+    .about-story p {
+      font-size:.93rem; color:var(--muted); line-height:1.85; margin-bottom:1.1rem;
+    }
+    .about-story p strong { color:var(--text); font-weight:600; }
+    .about-story p:last-child { margin-bottom:0; }
+
+    .mini-stats { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1.5rem; }
+    .mini-stat {
+      padding:1.1rem; background:var(--bg); border:1px solid var(--border);
+      border-radius:12px; text-align:center;
+    }
+    .mini-stat-num { font-family:var(--font-display); font-size:1.9rem; font-weight:900; color:var(--accent); }
+    .mini-stat-label { font-size:.7rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.05em; margin-top:.25rem; }
+
+    /* ── SERVICES ── */
+    #services { background:var(--bg); border-top:1px solid var(--border); }
+
+    .services-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1.25rem; margin-top:2.5rem; }
+    .service-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:18px;
+      padding:1.75rem; display:flex; flex-direction:column; gap:1rem;
+      transition:border-color .3s,transform .3s,box-shadow .3s;
+      position:relative; overflow:hidden;
+    }
+    .service-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      opacity:0; transition:opacity .3s;
+    }
+    .service-card:hover { border-color:rgba(74,222,128,.3); transform:translateY(-5px); box-shadow:0 20px 50px rgba(0,0,0,.4); }
+    .service-card:hover::before { opacity:1; }
+    .sc-icon {
+      width:50px; height:50px; border-radius:14px; background:rgba(74,222,128,.1);
+      border:1px solid rgba(74,222,128,.15); display:grid; place-items:center;
+      color:var(--accent); font-size:1.2rem;
+    }
+    .sc-title { font-family:var(--font-display); font-size:1.05rem; font-weight:700; }
+    .sc-desc { font-size:.83rem; color:var(--muted); line-height:1.65; flex:1; }
+    .sc-tags { display:flex; flex-wrap:wrap; gap:.4rem; }
+    .sc-tag {
+      padding:.2rem .6rem; border-radius:99px; background:rgba(74,222,128,.08);
+      border:1px solid rgba(74,222,128,.15); font-size:.68rem; font-weight:600;
+      color:var(--accent3); letter-spacing:.03em;
+    }
+
+    /* ── TOOLS ── */
+    #tools { background:var(--surface); border-top:1px solid var(--border); }
+    .tools-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:1rem; margin-top:2.5rem; }
+    .tool-chip {
+      background:var(--bg); border:1px solid var(--border); border-radius:14px;
+      padding:1.25rem .75rem; display:flex; flex-direction:column;
+      align-items:center; gap:.6rem; font-size:.75rem; font-weight:600;
+      color:var(--muted); text-align:center; cursor:default;
+      transition:border-color .25s,background .25s,transform .25s,color .25s;
+    }
+    .tool-chip i { font-size:1.6rem; }
+    .tool-chip:hover { border-color:var(--accent); background:rgba(74,222,128,.05); transform:translateY(-4px); color:var(--text); }
+
+    /* ── PRICING ── */
+    #pricing { background:var(--bg); border-top:1px solid var(--border); }
+    .pricing-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:2.5rem; }
+
+    .price-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:22px;
+      padding:2rem 1.75rem; display:flex; flex-direction:column; gap:1.25rem;
+      position:relative; overflow:hidden;
+      transition:border-color .3s,transform .3s,box-shadow .3s;
+    }
+    .price-card:hover { transform:translateY(-6px); box-shadow:0 28px 70px rgba(0,0,0,.45); }
+    .price-card.featured {
+      border-color:rgba(74,222,128,.35);
+      background:linear-gradient(160deg,rgba(74,222,128,.07) 0%,var(--surface) 100%);
+    }
+    .price-card.featured:hover { border-color:var(--accent); box-shadow:0 28px 70px rgba(74,222,128,.12); }
+
+    .price-badge {
+      position:absolute; top:1.25rem; right:1.25rem;
+      padding:.25rem .7rem; border-radius:99px; background:var(--accent);
+      color:#000; font-size:.65rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+    }
+    .price-tier { font-size:.72rem; font-weight:700; color:var(--accent); letter-spacing:.12em; text-transform:uppercase; }
+    .price-amount { font-family:var(--font-display); font-size:3rem; font-weight:900; line-height:1; }
+    .price-amount span { font-size:1rem; font-weight:400; color:var(--muted); }
+    .price-hours { font-size:.8rem; color:var(--accent3); font-weight:600; margin-top:.25rem; }
+    .price-desc { font-size:.82rem; color:var(--muted); line-height:1.6; border-top:1px solid var(--border); padding-top:1rem; }
+    .price-features { display:flex; flex-direction:column; gap:.55rem; flex:1; }
+    .price-feature { display:flex; align-items:flex-start; gap:.55rem; font-size:.83rem; }
+    .price-feature i { color:var(--accent); font-size:.75rem; margin-top:.22rem; flex-shrink:0; }
+    .price-cta {
+      display:block; text-align:center; padding:.8rem 1.25rem;
+      background:var(--surface2); border:1px solid var(--border); border-radius:11px;
+      color:var(--text); text-decoration:none; font-size:.87rem; font-weight:700;
+      transition:background .2s,border-color .2s,color .2s;
+    }
+    .price-cta:hover { border-color:var(--accent); color:var(--accent); }
+    .price-cta.primary { background:var(--accent); color:#000; border-color:var(--accent); }
+    .price-cta.primary:hover { opacity:.88; color:#000; }
+
+    /* ── HOW IT WORKS ── */
+    #how { background:var(--surface); border-top:1px solid var(--border); }
+    .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; margin-top:2.5rem; position:relative; }
+    .steps::before {
+      content:''; position:absolute; top:32px; left:10%; right:10%; height:1px;
+      background:linear-gradient(90deg,transparent,var(--accent),transparent);
+    }
+    .step { text-align:center; padding:1.5rem 1rem; position:relative; }
+    .step-num {
+      width:62px; height:62px; border-radius:50%; margin:0 auto 1.25rem;
+      background:var(--bg); border:2px solid var(--accent);
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--font-display); font-size:1.3rem; font-weight:900;
+      color:var(--accent); position:relative; z-index:1;
+    }
+    .step-title { font-family:var(--font-display); font-size:1rem; font-weight:700; margin-bottom:.5rem; }
+    .step-desc { font-size:.82rem; color:var(--muted); line-height:1.6; }
+
+    /* ── AMA CHAT ── */
+    #ai-chat { background:var(--bg); border-top:1px solid var(--border); }
+    .ai-wrapper { max-width:720px; margin:2.5rem auto 0; }
+    .ai-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.4); }
+    .ai-header {
+      padding:1rem 1.5rem; background:var(--surface2); border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:.75rem;
+    }
+    .ai-avatar {
+      width:32px; height:32px; border-radius:10px;
+      background:linear-gradient(135deg,#0d1a10,#121d15);
+      border:1px solid rgba(74,222,128,.2); overflow:hidden;
+    }
+    .ai-avatar img { width:100%; height:100%; object-fit:cover; }
+    .ai-header-text h4 { font-size:.9rem; font-weight:700; margin:0; }
+    .ai-header-text p { font-size:.72rem; color:var(--muted); margin:0; }
+    .ai-messages {
+      height:340px; overflow-y:auto; padding:1.5rem;
+      display:flex; flex-direction:column; gap:1rem; scroll-behavior:smooth;
+    }
+    .ai-messages::-webkit-scrollbar { width:4px; }
+    .ai-messages::-webkit-scrollbar-thumb { background:var(--border); border-radius:99px; }
+    .msg { display:flex; gap:.75rem; align-items:flex-start; animation:fadeUp .3s ease; }
+    .msg.user { flex-direction:row-reverse; }
+    .msg-avatar {
+      width:30px; height:30px; border-radius:8px; display:grid; place-items:center;
+      font-size:.75rem; flex-shrink:0;
+    }
+    .msg.bot .msg-avatar { background:rgba(74,222,128,.15); border:1px solid rgba(74,222,128,.2); color:var(--accent); font-size:.65rem; font-family:var(--font-display); font-weight:800; }
+    .msg.user .msg-avatar { background:var(--surface2); border:1px solid var(--border); color:var(--muted); }
+    .msg-bubble {
+      max-width:80%; padding:.75rem 1rem; border-radius:12px;
+      font-size:.875rem; line-height:1.6;
+    }
+    .msg.bot .msg-bubble { background:var(--surface2); border:1px solid var(--border); color:var(--text); border-top-left-radius:2px; }
+    .msg.user .msg-bubble { background:var(--accent); color:#000; font-weight:500; border-top-right-radius:2px; }
+    .typing-dots span { display:inline-block; width:5px; height:5px; background:var(--muted); border-radius:50%; margin:0 1px; animation:bounce .9s infinite; }
+    .typing-dots span:nth-child(2) { animation-delay:.15s; }
+    .typing-dots span:nth-child(3) { animation-delay:.3s; }
+    @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+    .ai-suggestions { display:flex; gap:.5rem; flex-wrap:wrap; padding:0 1.5rem 1rem; }
+    .ai-chip {
+      padding:.35rem .85rem; background:var(--bg); border:1px solid var(--border);
+      border-radius:99px; font-size:.72rem; color:var(--muted); cursor:pointer; transition:.2s;
+    }
+    .ai-chip:hover { border-color:var(--accent); color:var(--accent); }
+    .ai-input-row {
+      padding:1rem 1.5rem; border-top:1px solid var(--border);
+      display:flex; gap:.75rem; background:var(--surface2);
+    }
+    .ai-input {
+      flex:1; background:var(--bg); border:1px solid var(--border); border-radius:10px;
+      padding:.65rem 1rem; color:var(--text); font-family:var(--font-body); font-size:.875rem;
+      outline:none; transition:border-color .2s;
+    }
+    .ai-input:focus { border-color:var(--accent); }
+    .ai-input::placeholder { color:var(--muted); }
+    .ai-send {
+      width:42px; height:42px; border-radius:10px; background:var(--accent);
+      border:none; color:#000; cursor:pointer; display:grid; place-items:center;
+      font-size:1rem; transition:opacity .2s,transform .2s;
+    }
+    .ai-send:hover { opacity:.85; transform:scale(1.05); }
+    .ai-send:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+
+    /* ── CONTACT ── */
+    #contact { background:var(--surface); border-top:1px solid var(--border); }
+    .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:3rem; margin-top:2.5rem; }
+    .contact-info { display:flex; flex-direction:column; gap:1.25rem; }
+    .contact-item {
+      display:flex; align-items:center; gap:1rem; padding:1.25rem;
+      background:var(--bg); border:1px solid var(--border); border-radius:var(--radius);
+      transition:border-color .2s; text-decoration:none; color:inherit;
+    }
+    .contact-item:hover { border-color:rgba(74,222,128,.3); }
+    .contact-icon {
+      width:44px; height:44px; border-radius:12px; background:rgba(74,222,128,.1);
+      border:1px solid rgba(74,222,128,.2); display:grid; place-items:center;
+      color:var(--accent); font-size:1.1rem; flex-shrink:0;
+    }
+    .contact-label { font-size:.72rem; color:var(--muted); margin-bottom:.2rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; }
+    .contact-value { font-size:.9rem; font-weight:500; }
+    .contact-form { display:flex; flex-direction:column; gap:1rem; }
+    .form-group { display:flex; flex-direction:column; gap:.4rem; }
+    .form-label { font-size:.78rem; font-weight:600; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; }
+    .form-control {
+      background:var(--bg); border:1px solid var(--border); border-radius:10px;
+      padding:.75rem 1rem; color:var(--text); font-family:var(--font-body); font-size:.9rem;
+      outline:none; transition:border-color .2s; width:100%;
+    }
+    .form-control:focus { border-color:var(--accent); }
+    .form-control::placeholder { color:var(--muted); }
+    textarea.form-control { resize:vertical; min-height:130px; }
+    .form-submit {
+      padding:.85rem 2rem; background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#000; border:none; border-radius:10px; font-family:var(--font-body);
+      font-size:.9rem; font-weight:700; cursor:pointer;
+      display:inline-flex; align-items:center; gap:.6rem;
+      transition:transform .2s,box-shadow .2s; align-self:flex-start;
+    }
+    .form-submit:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(74,222,128,.2); }
+
+    /* ── FOOTER ── */
+    footer {
+      position:relative; z-index:1; border-top:1px solid var(--border);
+      padding:2rem 3rem; display:flex; align-items:center; justify-content:space-between;
+      font-size:.8rem; color:var(--muted);
+    }
+    footer a { color:var(--muted); text-decoration:none; }
+    footer a:hover { color:var(--accent); }
+
+    /* ── NOTIFICATION ── */
+    .notification {
+      position:fixed; top:20px; right:20px; background:var(--surface);
+      border:1px solid var(--accent); border-radius:var(--radius);
+      padding:1rem 1.5rem; z-index:1000; opacity:0; transform:translateY(-20px);
+      transition:all .3s ease; box-shadow:0 4px 12px rgba(0,0,0,.3);
+      display:flex; align-items:center; gap:.75rem; font-size:.9rem; max-width:400px;
+    }
+    .notification.show { opacity:1; transform:translateY(0); }
+    .notification.hidden { display:none; }
+    .notification i { font-size:1.2rem; color:var(--accent); }
+    .notification.error { border-color:#ef4444; }
+    .notification.error i { color:#ef4444; }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal { opacity:0; transform:translateY(30px); transition:opacity .7s ease,transform .7s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width:900px) {
+      .pricing-grid { grid-template-columns:1fr; }
+      .steps { grid-template-columns:1fr 1fr; }
+      .steps::before { display:none; }
+    }
+    @media (max-width:768px) {
+      nav { padding:1rem 1.5rem; }
+      .nav-links, .nav-cta { display:none; }
+      .hamburger { display:flex; }
+      .nav-links.open { display:flex; flex-direction:column; position:fixed; inset:65px 0 auto; background:var(--bg); border-bottom:1px solid var(--border); padding:1.5rem; gap:1rem; z-index:99; }
+      .nav-cta.open { display:block; margin-top:.5rem; }
+      #hero { padding:7rem 1.5rem 3rem; }
+      .hero-inner { grid-template-columns:1fr; text-align:center; gap:2rem; }
+      .hero-avatar-wrap { order:-1; display:flex; justify-content:center; }
+      .hero-avatar, .hero-avatar img, .avatar-fallback { width:220px; height:220px; }
+      .hero-actions, .hero-socials, .hero-stats { justify-content:center; }
+      .hero-desc { margin:1rem auto 0; }
+      .section-container { padding:4rem 1.5rem; }
+      .about-grid, .contact-grid { grid-template-columns:1fr; }
+      .steps { grid-template-columns:1fr 1fr; }
+      footer { flex-direction:column; gap:.75rem; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="#hero" class="nav-logo">B<span>.</span>Sriharsha</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta" id="navCta">Hire Me</a>
+  <div class="hamburger" onclick="toggleNav()" id="ham">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-tag"><span class="dot"></span> Available for New Clients</div>
+      <h1 class="hero-name">
+        Bhyrava<br><span class="line2">Sriharsha</span>
+      </h1>
+      <p class="hero-role"><strong>Freelance Virtual Assistant</strong> · Admin Support · Business Operations</p>
+      <p class="hero-desc">
+        Drowning in emails, endless scheduling, and tasks that eat your day? I take care of the admin so you can focus on what actually grows your business.
+        Reliable, organised, and responsive — <strong style="color:var(--accent3)">I respond within 4 hours.</strong>
+      </p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num">4h</div>
+          <div class="hero-stat-label">Response Time</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">1D</div>
+          <div class="hero-stat-label">Same-Day Delivery</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">6+</div>
+          <div class="hero-stat-label">Services Offered</div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a href="#pricing" class="btn-primary"><i class="fas fa-leaf"></i> View Packages</a>
+        <a href="#contact" class="btn-outline"><i class="fas fa-paper-plane"></i> Message Me</a>
+      </div>
+      <div class="hero-socials">
+        <a href="https://www.linkedin.com/in/sri-harsha-bhyrava-406b552b0/" class="social-pill" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        <a href="mailto:bhyravasriharsha@gmail.com" class="social-pill" title="Email"><i class="fas fa-envelope"></i></a>
+        <a href="tel:+917095270542" class="social-pill" title="Phone"><i class="fas fa-phone"></i></a>
+      </div>
+    </div>
+    <div class="hero-avatar-wrap">
+      <div class="hero-avatar">
+        <div class="avatar-ring"></div>
+        <div class="avatar-fallback">
+          <img src="static/bsh5.png" alt="Bhyrava Sriharsha" onerror="this.style.display='none';" />
+        </div>
+        <div class="status-badge">Available for work</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="section-container">
+    <div class="reveal">
+      <span class="section-label">Who I Am</span>
+      <h2 class="section-title">Your dedicated<br>right hand</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="about-grid">
+      <!-- Story -->
+      <div class="about-story reveal">
+        <p>Hey, I'm Sriharsha — a <strong>freelance virtual assistant</strong> based in India, helping entrepreneurs, founders, and busy professionals reclaim their time. I believe that the best businesses run smoothly behind the scenes, and that's exactly where I thrive.</p>
+        <p>I specialise in the kind of <strong>organised, detail-oriented admin work</strong> that keeps everything moving — inbox zero, a clean calendar, well-researched lead lists, and files you can actually find. I'm not just a task-doer; I'm a partner who genuinely cares about making your day lighter.</p>
+        <p>Whether you need <strong>a few hours of support or consistent ongoing help</strong>, I'll be responsive, thorough, and easy to work with. Message me before ordering — I always want to make sure I'm the right fit for your needs.</p>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="mini-stat-num">4h</div>
+            <div class="mini-stat-label">Response Guarantee</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-num">100%</div>
+            <div class="mini-stat-label">Same-Day Delivery</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-num">6+</div>
+            <div class="mini-stat-label">Core Services</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-num">∞</div>
+            <div class="mini-stat-label">Attention to Detail</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Values -->
+      <div class="reveal">
+        <div class="about-col-header">
+          <div class="col-icon gold"><i class="fas fa-star"></i></div>
+          <div><h3 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700">Why clients choose me</h3></div>
+        </div>
+        <div class="value-cards">
+          <div class="value-card">
+            <div class="vc-icon"><i class="fas fa-bolt"></i></div>
+            <div class="vc-text">
+              <h4>Fast &amp; reliable</h4>
+              <p>I respond within 4 hours and deliver most tasks the same day — no chasing, no delays.</p>
+            </div>
+          </div>
+          <div class="value-card">
+            <div class="vc-icon"><i class="fas fa-comments"></i></div>
+            <div class="vc-text">
+              <h4>Clear communication</h4>
+              <p>You'll always know where things stand. I keep you updated without you needing to ask.</p>
+            </div>
+          </div>
+          <div class="value-card">
+            <div class="vc-icon"><i class="fas fa-shield-halved"></i></div>
+            <div class="vc-text">
+              <h4>Trustworthy &amp; discreet</h4>
+              <p>I handle sensitive information — emails, contacts, calendars — with complete confidentiality.</p>
+            </div>
+          </div>
+          <div class="value-card">
+            <div class="vc-icon"><i class="fas fa-sliders"></i></div>
+            <div class="vc-text">
+              <h4>Flexible &amp; adaptable</h4>
+              <p>I fit into your workflow and tools, not the other way around. Tell me what you need.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="section-container">
+    <div class="reveal">
+      <span class="section-label">What I Do</span>
+      <h2 class="section-title">Services</h2>
+      <div class="divider"></div>
+      <p class="section-sub">Everything on this list is something I've done well, not just something I can do. Pick what you need and we'll get started.</p>
+    </div>
+    <div class="services-grid">
+
+      <div class="service-card reveal">
+        <div class="sc-icon"><i class="fas fa-inbox"></i></div>
+        <div class="sc-title">Inbox Management &amp; Email Drafting</div>
+        <div class="sc-desc">I organise your inbox, flag what matters, archive what doesn't, and draft professional replies on your behalf — so your inbox works for you, not against you.</div>
+        <div class="sc-tags">
+          <span class="sc-tag">Gmail</span><span class="sc-tag">Outlook</span><span class="sc-tag">Email replies</span><span class="sc-tag">Inbox zero</span>
+        </div>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="sc-icon"><i class="fas fa-calendar-check"></i></div>
+        <div class="sc-title">Calendar Scheduling &amp; Appointment Booking</div>
+        <div class="sc-desc">Meeting coordination, time-zone management, conflict resolution, and reminders — your calendar will be clean, accurate, and collision-free.</div>
+        <div class="sc-tags">
+          <span class="sc-tag">Google Calendar</span><span class="sc-tag">Calendly</span><span class="sc-tag">Zoom</span><span class="sc-tag">Scheduling</span>
+        </div>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="sc-icon"><i class="fas fa-magnifying-glass"></i></div>
+        <div class="sc-title">Web Research &amp; Lead List Building</div>
+        <div class="sc-desc">Need to know something or find someone? I dig deep, verify sources, and hand you structured, actionable results — not a wall of unfiltered links.</div>
+        <div class="sc-tags">
+          <span class="sc-tag">Market research</span><span class="sc-tag">Lead lists</span><span class="sc-tag">Competitor analysis</span>
+        </div>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="sc-icon"><i class="fas fa-table-cells"></i></div>
+        <div class="sc-title">Data Entry — Spreadsheets &amp; CRMs</div>
+        <div class="sc-desc">Accurate, fast, and well-formatted. Whether it's a spreadsheet, a CRM, or a database, I'll make sure your data is clean and ready to use.</div>
+        <div class="sc-tags">
+          <span class="sc-tag">Google Sheets</span><span class="sc-tag">Excel</span><span class="sc-tag">CRM entry</span><span class="sc-tag">Data cleaning</span>
+        </div>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="sc-icon"><i class="fab fa-google-drive"></i></div>
+        <div class="sc-title">File Organisation in Google Drive</div>
+        <div class="sc-desc">Logical folder structures, consistent naming conventions, shared permissions managed — so you and your team can find anything in seconds.</div>
+        <div class="sc-tags">
+          <span class="sc-tag">Google Drive</span><span class="sc-tag">Dropbox</span><span class="sc-tag">File systems</span>
+        </div>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="sc-icon"><i class="fas fa-palette"></i></div>
+        <div class="sc-title">Canva Graphics &amp; Social Post Scheduling</div>
+        <div class="sc-desc">On-brand post visuals designed in Canva and scheduled ahead of time — consistent content without the daily grind of doing it yourself.</div>
+        <div class="sc-tags">
+          <span class="sc-tag">Canva</span><span class="sc-tag">Social media</span><span class="sc-tag">Content scheduling</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── TOOLS ── -->
+<section id="tools">
+  <div class="section-container">
+    <div class="reveal">
+      <span class="section-label">My Toolkit</span>
+      <h2 class="section-title">Tools I Use Daily</h2>
+      <div class="divider"></div>
+      <p class="section-sub">I work inside the tools you already use — no onboarding headaches, no learning curve on your end.</p>
+    </div>
+    <div class="tools-grid reveal">
+      <div class="tool-chip"><i class="fab fa-google" style="color:#4285f4"></i>Google Workspace</div>
+      <div class="tool-chip"><i class="fas fa-columns" style="color:#0052cc"></i>Trello</div>
+      <div class="tool-chip"><i class="fas fa-file-alt" style="color:#eef0f0"></i>Notion</div>
+      <div class="tool-chip"><i class="fas fa-palette" style="color:#7c5cbf"></i>Canva</div>
+      <div class="tool-chip"><i class="fab fa-slack" style="color:#4a154b"></i>Slack</div>
+      <div class="tool-chip"><i class="fas fa-calendar-alt" style="color:#00a2ff"></i>Calendly</div>
+      <div class="tool-chip"><i class="fas fa-video" style="color:#2d8cff"></i>Zoom</div>
+      <div class="tool-chip"><i class="fab fa-google-drive" style="color:#34a853"></i>Google Drive</div>
+      <div class="tool-chip"><i class="fas fa-table" style="color:#34a853"></i>Google Sheets</div>
+      <div class="tool-chip"><i class="fas fa-envelope" style="color:#ea4335"></i>Gmail</div>
+      <div class="tool-chip"><i class="fab fa-microsoft" style="color:#f25022"></i>Outlook</div>
+      <div class="tool-chip"><i class="fas fa-database" style="color:#43b02a"></i>CRM Tools</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ── -->
+<section id="pricing">
+  <div class="section-container">
+    <div class="reveal" style="text-align:center">
+      <span class="section-label">Packages</span>
+      <h2 class="section-title">Simple, honest pricing</h2>
+      <div class="divider" style="margin:1rem auto 1.5rem"></div>
+      <p class="section-sub" style="margin:0 auto">No surprises, no hidden fees. Pick a package or message me to build something custom.</p>
+    </div>
+
+    <div class="pricing-grid">
+
+      <!-- Basic -->
+      <div class="price-card reveal">
+        <div>
+          <div class="price-tier">Starter</div>
+          <div class="price-amount">$15 <span>/ package</span></div>
+          <div class="price-hours">1 hour of VA support</div>
+          <div class="price-desc">Perfect for a quick inbox tidy, a research task, or a batch of data entry. A great way to try things out.</div>
+        </div>
+        <div class="price-features">
+          <div class="price-feature"><i class="fas fa-check"></i><span>1 focused hour of work</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Email replies, research, or data entry</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Same-day delivery</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>1 revision included</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Response within 4 hours</span></div>
+        </div>
+        <a href="#contact" class="price-cta">Get Started</a>
+      </div>
+
+      <!-- Standard (featured) -->
+      <div class="price-card featured reveal">
+        <div class="price-badge">Most Popular</div>
+        <div>
+          <div class="price-tier">Standard</div>
+          <div class="price-amount">$45 <span>/ package</span></div>
+          <div class="price-hours">4 hours of VA support</div>
+          <div class="price-desc">The sweet spot. Mix and match services across the 4 hours — ideal for founders who want regular admin off their plate.</div>
+        </div>
+        <div class="price-features">
+          <div class="price-feature"><i class="fas fa-check"></i><span>4 hours — any mix of services</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Inbox + calendar + research</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Same-day delivery</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Priority response queue</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>2 revisions included</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Progress update mid-way</span></div>
+        </div>
+        <a href="#contact" class="price-cta primary">Get Started</a>
+      </div>
+
+      <!-- Premium -->
+      <div class="price-card reveal">
+        <div>
+          <div class="price-tier">Premium</div>
+          <div class="price-amount">$80 <span>/ package</span></div>
+          <div class="price-hours">8 hours over 3 days</div>
+          <div class="price-desc">Ongoing support for teams who want a dependable VA they can count on every week. Full suite, full coverage.</div>
+        </div>
+        <div class="price-features">
+          <div class="price-feature"><i class="fas fa-check"></i><span>8 hours spread across 3 days</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Full suite of all 6 services</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Canva graphics + social scheduling</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Ongoing support included</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Unlimited revisions</span></div>
+          <div class="price-feature"><i class="fas fa-check"></i><span>Daily progress updates</span></div>
+        </div>
+        <a href="#contact" class="price-cta">Get Started</a>
+      </div>
+
+    </div>
+
+    <div class="reveal" style="margin-top:2rem;text-align:center">
+      <p style="font-size:.85rem;color:var(--muted)">Need something custom? <a href="#contact" style="color:var(--accent);text-decoration:none;font-weight:600">Message me</a> and we'll figure it out together.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how">
+  <div class="section-container">
+    <div class="reveal" style="text-align:center">
+      <span class="section-label">Process</span>
+      <h2 class="section-title">How it works</h2>
+      <div class="divider" style="margin:1rem auto 1.5rem"></div>
+      <p class="section-sub" style="margin:0 auto">Simple, transparent, and hassle-free from first message to final delivery.</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Message me first</div>
+        <div class="step-desc">Tell me what you need. I'll make sure I'm the right fit before you commit to anything.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Choose a package</div>
+        <div class="step-desc">Pick Starter, Standard, or Premium — or we can build a custom arrangement together.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">I get to work</div>
+        <div class="step-desc">I'll start the tasks, keep you updated, and flag anything that needs your input along the way.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-title">Review &amp; done</div>
+        <div class="step-desc">You review the deliverables. Revisions are included. Once you're happy, we're done — or we go again.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ASK ME ── -->
+<section id="ai-chat">
+  <div class="section-container">
+    <div class="reveal" style="text-align:center">
+      <span class="section-label">Interactive</span>
+      <h2 class="section-title">Have a question?</h2>
+      <div class="divider" style="margin:1rem auto 1.5rem"></div>
+      <p class="section-sub" style="margin:0 auto">Ask me anything about my services, pricing, availability, or how I work.</p>
+    </div>
+    <div class="ai-wrapper reveal">
+      <div class="ai-card">
+        <div class="ai-header">
+          <div class="ai-avatar">
+            <img src="static/ben.jpeg" alt="BS" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'font-size:.65rem;font-family:var(--font-display);font-weight:800;color:var(--accent)\'>BS</span>'" />
+          </div>
+          <div class="ai-header-text">
+            <h4>Bhyrava Sriharsha</h4>
+            <p>Virtual Assistant · Ask me anything</p>
+          </div>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--accent3);font-weight:600">
+            <span style="width:7px;height:7px;background:var(--accent3);border-radius:50%;display:inline-block;animation:blink 1.5s infinite"></span>online
+          </div>
+        </div>
+        <div class="ai-messages" id="aiMessages">
+          <div class="msg bot">
+            <div class="msg-avatar">BS</div>
+            <div class="msg-bubble">Hey 👋 I'm Sriharsha. Ask me about my services, pricing, turnaround times, tools — anything. I'm happy to help you figure out if I'm the right fit.</div>
+          </div>
+        </div>
+        <div class="ai-suggestions" id="aiSuggestions">
+          <button class="ai-chip" onclick="sendChip(this)">What services do you offer?</button>
+          <button class="ai-chip" onclick="sendChip(this)">How much does it cost?</button>
+          <button class="ai-chip" onclick="sendChip(this)">How fast do you deliver?</button>
+          <button class="ai-chip" onclick="sendChip(this)">How do we get started?</button>
+        </div>
+        <div class="ai-input-row">
+          <input class="ai-input" id="aiInput" type="text" placeholder="Type your question…" onkeydown="if(event.key==='Enter')sendMessage()" />
+          <button class="ai-send" id="aiSend" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="section-container">
+    <div class="reveal">
+      <span class="section-label">Get In Touch</span>
+      <h2 class="section-title">Let's work together</h2>
+      <div class="divider"></div>
+      <p class="section-sub">I always recommend a quick chat before you order. Tell me what you need — I'll let you know if I'm the right fit.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <a href="mailto:bhyravasriharsha@gmail.com" class="contact-item">
+          <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-value">bhyravasriharsha@gmail.com</div>
+          </div>
+        </a>
+        <a href="https://www.linkedin.com/in/sri-harsha-bhyrava-406b552b0/" target="_blank" class="contact-item">
+          <div class="contact-icon" style="background:rgba(0,119,181,.1);border-color:rgba(0,119,181,.3);color:#4fa3d1"><i class="fab fa-linkedin-in"></i></div>
+          <div>
+            <div class="contact-label">LinkedIn</div>
+            <div class="contact-value">sri-harsha-bhyrava</div>
+          </div>
+        </a>
+        <div class="contact-item" style="cursor:default">
+          <div class="contact-icon"><i class="fas fa-phone"></i></div>
+          <div>
+            <div class="contact-label">Phone / WhatsApp</div>
+            <div class="contact-value">(+91) 70952 70542</div>
+          </div>
+        </div>
+        <div class="contact-item" style="cursor:default">
+          <div class="contact-icon" style="background:rgba(240,192,96,.1);border-color:rgba(240,192,96,.2);color:var(--gold)"><i class="fas fa-clock"></i></div>
+          <div>
+            <div class="contact-label">Response Time</div>
+            <div class="contact-value">Within 4 hours · Mon – Sat</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="contact-form" id="contactForm">
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input class="form-control" type="text" id="cName" placeholder="Your name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input class="form-control" type="email" id="cEmail" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">What do you need help with?</label>
+            <textarea class="form-control" id="cMessage" placeholder="Tell me what tasks you need handled, roughly how often, and any tools you use…"></textarea>
+          </div>
+          <button class="form-submit" onclick="submitForm()">
+            <i class="fas fa-paper-plane"></i> Send Message
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <span>© <span id="year"></span> Bhyrava Sriharsha · Freelance Virtual Assistant</span>
+  <div style="display:flex;gap:1.5rem">
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<!-- Notification -->
+<div id="notification" class="notification hidden">
+  <i class="fas fa-check-circle"></i>
+  <span id="notification-text"></span>
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* NAV */
+  function toggleNav() {
+    document.getElementById('navLinks').classList.toggle('open');
+    document.getElementById('navCta').classList.toggle('open');
+  }
+
+  /* SCROLL REVEAL */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* ACTIVE NAV */
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (scrollY >= s.offsetTop - 100) cur = s.id; });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--accent)' : '';
+    });
+  });
+
+  /* AMA CHAT */
+  const responses = {
+    services: "I offer six core services: inbox management & email drafting, calendar scheduling & appointment booking, web research & lead list building, data entry into spreadsheets or CRMs, file organisation in Google Drive, and basic Canva graphics with social post scheduling. Mix and match across any package!",
+    price: "Three packages: Starter ($15 / 1 hr), Standard ($45 / 4 hrs), and Premium ($80 / 8 hrs over 3 days with ongoing support). Need something custom? Just message me and we'll work it out.",
+    speed: "I respond within 4 hours and deliver most tasks the same day. For the Premium package, work is spread across 3 days and I send daily progress updates.",
+    start: "Simple — just send me a message on this page (or email/LinkedIn). Tell me what you need and I'll let you know if I'm the right fit. I always recommend chatting before you commit to anything.",
+    tools: "I work in Google Workspace, Trello, Notion, Canva, Slack, Calendly, Zoom, Google Drive, Gmail, Outlook, and most CRM tools. If you use something else, let me know — I adapt quickly.",
+    inbox: "Yes! Inbox management is one of my most popular services. I filter, organise, flag important messages, archive noise, and draft replies on your behalf. Gmail and Outlook both work great.",
+    calendar: "Absolutely. I handle meeting scheduling, time-zone coordination, conflict resolution, and calendar maintenance using Google Calendar, Calendly, and Zoom.",
+    research: "Web research and lead list building is a key service. I verify sources, structure findings into clean formats (spreadsheets, docs), and deliver actionable results — not just a pile of links.",
+    canva: "Yes — basic Canva graphics and social post scheduling is included in my services, especially in the Premium package. On-brand visuals, ready to publish.",
+    revisions: "Starter includes 1 revision, Standard includes 2, and Premium includes unlimited revisions. I want you to be genuinely happy with the work.",
+    available: "Yes, I'm currently available for new clients! I'm open Monday to Saturday and respond within 4 hours. Let's chat about what you need.",
+    default: "Great question! I'm a freelance virtual assistant specialising in inbox management, scheduling, research, data entry, file organisation, and Canva/social content. Packages start at $15. Want to know more about a specific service or package?"
+  };
+
+  function getResponse(message) {
+    const m = message.toLowerCase();
+    if (m.includes('service') || m.includes('offer') || m.includes('do you do') || m.includes('what can')) return responses.services;
+    if (m.includes('price') || m.includes('cost') || m.includes('package') || m.includes('how much') || m.includes('rate') || m.includes('$') || m.includes('cheap')) return responses.price;
+    if (m.includes('fast') || m.includes('quick') || m.includes('deliver') || m.includes('turnaround') || m.includes('time') || m.includes('speed') || m.includes('hour')) return responses.speed;
+    if (m.includes('start') || m.includes('begin') || m.includes('hire') || m.includes('order') || m.includes('work together') || m.includes('get started')) return responses.start;
+    if (m.includes('tool') || m.includes('notion') || m.includes('trello') || m.includes('canva') || m.includes('slack') || m.includes('zoom') || m.includes('google')) return responses.tools;
+    if (m.includes('inbox') || m.includes('email') || m.includes('mail')) return responses.inbox;
+    if (m.includes('calendar') || m.includes('schedul') || m.includes('meeting') || m.includes('appointment')) return responses.calendar;
+    if (m.includes('research') || m.includes('lead') || m.includes('list') || m.includes('find')) return responses.research;
+    if (m.includes('canva') || m.includes('graphic') || m.includes('social') || m.includes('post') || m.includes('design')) return responses.canva;
+    if (m.includes('revision') || m.includes('edit') || m.includes('change') || m.includes('redo')) return responses.revisions;
+    if (m.includes('available') || m.includes('open') || m.includes('free') || m.includes('busy')) return responses.available;
+    return responses.default;
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('aiInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    document.getElementById('aiSuggestions').style.display = 'none';
+    addMsg('user', text);
+    const typing = addTyping();
+    document.getElementById('aiSend').disabled = true;
+    setTimeout(() => {
+      const reply = getResponse(text);
+      typing.remove();
+      addMsg('bot', reply);
+      document.getElementById('aiSend').disabled = false;
+    }, 900 + Math.random() * 800);
+  }
+
+  function sendChip(el) {
+    document.getElementById('aiInput').value = el.textContent;
+    sendMessage();
+  }
+
+  function addMsg(role, text) {
+    const box = document.getElementById('aiMessages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    const av = role === 'bot'
+      ? `<div class="msg-avatar">BS</div>`
+      : `<div class="msg-avatar"><i class="fas fa-user"></i></div>`;
+    div.innerHTML = `${av}<div class="msg-bubble">${text.replace(/\n/g, '<br>')}</div>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function addTyping() {
+    const box = document.getElementById('aiMessages');
+    const div = document.createElement('div');
+    div.className = 'msg bot';
+    div.innerHTML = `<div class="msg-avatar">BS</div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  /* NOTIFICATION */
+  function showNotification(message, type = 'success') {
+    const notif = document.getElementById('notification');
+    const text = document.getElementById('notification-text');
+    const icon = notif.querySelector('i');
+    text.textContent = message;
+    notif.className = 'notification';
+    if (type === 'success') icon.className = 'fas fa-check-circle';
+    else { icon.className = 'fas fa-exclamation-triangle'; notif.classList.add('error'); }
+    notif.classList.add('show');
+    setTimeout(() => { notif.classList.remove('show'); setTimeout(() => notif.classList.add('hidden'), 300); }, 3500);
+  }
+
+  function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim()); }
+
+  /* EMAILJS */
+  emailjs.init(CONFIG.EMAILJS_PUBLIC_KEY);
+
+  function submitForm() {
+    const name = document.getElementById('cName').value.trim();
+    const email = document.getElementById('cEmail').value.trim();
+    const msg = document.getElementById('cMessage').value.trim();
+    let errors = [];
+    if (!name) errors.push('Please enter your name.');
+    if (!email) errors.push('Please enter your email.');
+    else if (!isValidEmail(email)) errors.push('Please enter a valid email address.');
+    if (!msg) errors.push('Please tell me what you need help with.');
+    if (errors.length > 0) { showNotification(errors.join(' '), 'error'); return; }
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+
+    emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.EMAILJS_TEMPLATE_ID, {
+      to_email: 'bhyravasriharsha@gmail.com',
+      from_name: name, from_email: email, message: msg,
+      time: new Date().toLocaleString()
+    }).then(() => {
+      showNotification(`Thanks ${name}! I'll get back to you within 4 hours.`);
+      document.getElementById('cName').value = '';
+      document.getElementById('cEmail').value = '';
+      document.getElementById('cMessage').value = '';
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+    }).catch(err => {
+      showNotification(`Couldn't send — please email me directly at bhyravasriharsha@gmail.com`, 'error');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+    });
+  }
+</script>
+</body>
+</html>
